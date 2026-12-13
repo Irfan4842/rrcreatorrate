@@ -1041,7 +1041,11 @@
     // Recommended rates, with quote < post < video < article < thread
     // enforced after rounding (tiny prices used to collapse together).
     // When the CPM cap binds, the post rounds down so rounding itself
-    // cannot push the price back over the cap.
+    // cannot push the price back over the cap. The floor guardrail
+    // keeps nearest-step rounding: rounding down there made the price
+    // dip $5 as views rose across the guardrail boundary (third
+    // random retest), which is worse than overshooting the ~3x
+    // views-lift limit by under one rounding step (max $4.97).
     var recs = {};
     FORMATS.forEach(function(f){
       recs[f.key] = (f.key === "post" && guardrail === "cap")
@@ -1280,7 +1284,7 @@
         "and audience region — every factor capped, so no single input can explode the " +
         "price. A final guardrail keeps the post price inside about $20–$150 per 1,000 " +
         "average views (the $20 end tapers gently above 25K views, and views alone can " +
-        "lift the price at most 3× the follower-based estimate), so neither a huge " +
+        "lift the price at most about 3× the follower-based estimate), so neither a huge " +
         "follower count with tiny views nor a small account with viral views prices " +
         "absurdly. Formats scale from the " +
         "post rate: quote post ×0.70, demo video ×1.45, article ×1.75, thread ×1.85 — a " +
@@ -1341,7 +1345,7 @@
       "above video — more research and writing; article just under thread). Figures are " +
       "rounded to $1 steps under $100, $5 under $1,000 and $10 above that, and the " +
       "recommended post price is kept inside about $20–$150 per 1,000 average views " +
-      "(tapering at the low end above 25K views; views alone can lift it at most 3× " +
+      "(tapering at the low end above 25K views; views alone can lift it at most about 3× " +
       "the follower-based estimate, so a viral outlier or total impressions typed in " +
       "by mistake cannot explode it; a $5 minimum post price is the only other " +
       "exception, for accounts averaging under ~33 views).</p>");
