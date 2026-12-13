@@ -399,24 +399,24 @@
       <div class="row2">
         <div class="field">
           <label class="lbl" for="f-followers">Followers</label>
-          <input type="number" id="f-followers" placeholder="e.g. 12000" min="0" step="100" inputmode="numeric" />
+          <input type="text" id="f-followers" placeholder="e.g. 12000 or 12k" inputmode="decimal" autocomplete="off" />
         </div>
         <div class="field">
           <label class="lbl" for="f-views">Average views per post <span>(not total impressions)</span></label>
-          <input type="number" id="f-views" placeholder="e.g. 2000" min="0" step="100" inputmode="numeric" />
+          <input type="text" id="f-views" placeholder="e.g. 2000 or 2k" inputmode="decimal" autocomplete="off" />
         </div>
       </div>
       <p class="hint" style="margin:-6px 0 14px;">Look at your last 15–20 original posts (not replies or reposts), add their view counts and divide by the number of posts. Do <b>not</b> enter your total 28-day impressions from X Analytics — that is a different, much bigger number. If one post went viral, use the typical (median) post instead. <b>Example:</b> your last 15 posts got 30,000 views in total → 30,000 ÷ 15 = <b>2,000</b> average views per post.</p>
       <div class="row2">
         <div class="field">
           <label class="lbl" for="f-eng">Engagement rate % <span>(last 4 weeks)</span></label>
-          <input type="number" id="f-eng" placeholder="e.g. 3.5" min="0" max="30" step="0.1" inputmode="decimal" />
+          <input type="text" id="f-eng" placeholder="e.g. 3.5" inputmode="decimal" autocomplete="off" />
           <p class="hint">In X, open <b>Analytics → Overview</b> and set the range to the <b>last 4 weeks (28 days)</b> — that is the best window: 1 week swings too much, and brands compare accounts on 28 days. Copy the engagement rate shown there. No Analytics access? Leave it blank and we assume the typical 2% baseline. Strong accounts run 4%+.</p>
           <p class="warn" id="eng-warning" role="alert" hidden><b>Check this number:</b> engagement above 8% is unusually high. Open X Analytics, set the range to the <b>last 4 weeks (28 days)</b> and copy the rate shown there — a 1-week or single-post number will overstate your rate. Either way, engagement above ~5% barely lifts the estimate, so a very high entry cannot inflate it.</p>
         </div>
         <div class="field">
           <label class="lbl" for="f-ppw">Posts per week <span>(optional)</span></label>
-          <input type="number" id="f-ppw" placeholder="e.g. 14" min="0" max="200" step="1" inputmode="numeric" />
+          <input type="text" id="f-ppw" placeholder="e.g. 14" inputmode="numeric" autocomplete="off" />
           <p class="hint">How many original posts you publish in a typical week. Fill this in and the card can headline your estimated <b>monthly impressions</b> (average views × posts per week × 4.33) — your total reach, not just one post.</p>
         </div>
       </div>
@@ -461,6 +461,7 @@
         <label class="lbl" for="f-best1">Best work link <span>(optional)</span></label>
         <input type="url" id="f-best1" placeholder="e.g. https://x.com/username/status/1234567890" inputmode="url" autocomplete="off" />
         <p class="hint">Link to your best post or video — brands usually check this first. Optional. On the card it becomes a QR code (images can't be clicked); in the pitch text it's a clickable link.</p>
+        <p class="warn" id="best-warning" role="alert" hidden><b>That link doesn't look complete:</b> paste the full post link, like https://x.com/username/status/1234567890 — otherwise it will not appear on your card.</p>
       </div>
       <div class="field">
         <label class="lbl" for="f-best2">Second best work link <span>(optional)</span></label>
@@ -488,23 +489,23 @@
       <div class="own-grid" id="own-grid" hidden>
         <div class="field">
           <label class="lbl" for="f-own-post">Post rate ($)</label>
-          <input type="number" id="f-own-post" min="0" step="5" inputmode="numeric" placeholder="e.g. 300" />
+          <input type="text" id="f-own-post" inputmode="decimal" autocomplete="off" placeholder="e.g. 300" />
         </div>
         <div class="field">
           <label class="lbl" for="f-own-quote">Quote rate ($)</label>
-          <input type="number" id="f-own-quote" min="0" step="5" inputmode="numeric" placeholder="e.g. 200" />
+          <input type="text" id="f-own-quote" inputmode="decimal" autocomplete="off" placeholder="e.g. 200" />
         </div>
         <div class="field">
           <label class="lbl" for="f-own-thread">Thread rate ($)</label>
-          <input type="number" id="f-own-thread" min="0" step="5" inputmode="numeric" placeholder="e.g. 500" />
+          <input type="text" id="f-own-thread" inputmode="decimal" autocomplete="off" placeholder="e.g. 500" />
         </div>
         <div class="field">
           <label class="lbl" for="f-own-video">Demo video rate ($)</label>
-          <input type="number" id="f-own-video" min="0" step="5" inputmode="numeric" placeholder="e.g. 400" />
+          <input type="text" id="f-own-video" inputmode="decimal" autocomplete="off" placeholder="e.g. 400" />
         </div>
         <div class="field">
           <label class="lbl" for="f-own-article">Article rate ($)</label>
-          <input type="number" id="f-own-article" min="0" step="5" inputmode="numeric" placeholder="e.g. 500" />
+          <input type="text" id="f-own-article" inputmode="decimal" autocomplete="off" placeholder="e.g. 500" />
         </div>
       </div>
     </section>
@@ -597,7 +598,8 @@
   // mid-tier prices no matter how high the engagement percentage looks.
   var BASE_ANCHORS = [[500,15],[1000,25],[3000,45],[5000,62],[10000,100],
     [20000,165],[35000,225],[50000,260],[100000,380],[250000,600],
-    [500000,900],[1000000,1300]];
+    [500000,900],[1000000,1300],[2500000,2100],[5000000,3000],
+    [10000000,4500]];
   function baseForFollowers(f){
     if (!(f > 0)) return 0;
     var a = BASE_ANCHORS, i;
@@ -606,18 +608,17 @@
     else { i = 0; while (f > a[i+1][0]) i++; }
     var t = Math.log(f / a[i][0]) / Math.log(a[i+1][0] / a[i][0]);
     var price = a[i][1] * Math.pow(a[i+1][1] / a[i][1], t);
-    return Math.max(10, Math.min(4000, price));
+    return Math.max(10, Math.min(9000, price));
   }
-  // Views-per-follower vs typical reach of about 5–9% (midpoint 7%).
-  // Log-scaled and capped both ways. The downside slope is steeper
-  // than the upside: brands pay for views actually seen, so an account
-  // whose posts reach only a sliver of its followers is pulled down
-  // harder than a viral-reach account is lifted.
+  // Views-per-follower vs typical reach of about 5–9% (midpoint 7%):
+  // a power law, (ratio / 7%)^0.35, capped at x0.30–x2.00. The 0.35
+  // exponent is deliberately below the base curve's elasticity
+  // (~0.41–0.74), so at fixed views a bigger follower count can never
+  // price lower than a smaller one — random-input testing caught the
+  // old steeper downside slope doing exactly that around 50–100K.
   function ratioFactor(ratio){
-    if (!(ratio > 0)) return 0.55;
-    var doublings = Math.log(ratio / 0.07) / Math.LN2;
-    var f = 1 + (doublings >= 0 ? 0.18 : 0.28) * doublings;
-    return Math.max(0.55, Math.min(1.35, f));
+    if (!(ratio > 0)) return 0.30;
+    return Math.max(0.30, Math.min(2.00, Math.pow(ratio / 0.07, 0.35)));
   }
   // Engagement vs the 2% baseline, with hard diminishing returns:
   // each point up to 5% adds 5%, above 5% each point adds only 0.8%
@@ -698,19 +699,45 @@
   }
 
   function $(id){ return document.getElementById(id); }
-  function num(id){ var v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; }
+  // Forgiving number parsing: "12k", "1.5M", "12,000", "$300" and
+  // "3.5%" all read as the number the user meant.
+  function parseNum(raw){
+    var s = String(raw || "").trim().toLowerCase()
+      .replace(/[$,%\s]/g, "");
+    var mult = 1;
+    if (/k$/.test(s)){ mult = 1e3; s = s.slice(0, -1); }
+    else if (/m$/.test(s)){ mult = 1e6; s = s.slice(0, -1); }
+    else if (/b$/.test(s)){ mult = 1e9; s = s.slice(0, -1); }
+    if (!/^-?\d*\.?\d+$/.test(s)) return NaN;
+    return parseFloat(s) * mult;
+  }
+  function num(id){ var v = parseNum($(id).value); return isFinite(v) && v > 0 ? v : 0; }
   function fmtInt(n){ return Math.round(n).toLocaleString("en-US"); }
   function fmtShort(n){
-    if (n >= 1e6) return trim(n/1e6) + "M";
-    if (n >= 1e3) return trim(n/1e3) + "K";
+    var units = [[1e9,"B"],[1e6,"M"],[1e3,"K"]];
+    for (var i = 0; i < units.length; i++){
+      if (n >= units[i][0]){
+        var v = trim(n / units[i][0]);
+        if (parseFloat(v) >= 1000 && i > 0) return trim(n / units[i-1][0]) + units[i-1][1];
+        return v + units[i][1];
+      }
+    }
     return String(Math.round(n));
   }
   function trim(v){ return (Math.round(v*10)/10).toString().replace(/\.0$/,""); }
   function money(n){ return "$" + fmtInt(n); }
+  // Fine steps at small prices ($1 under $100) so tiny accounts keep
+  // quote < post < video < article < thread instead of collapsing
+  // onto the same $5/$10 roundings.
+  function roundStep(n){ return n < 100 ? 1 : n < 1000 ? 5 : 10; }
   function roundClean(n){
     if (n <= 0) return 0;
-    var step = n < 200 ? 5 : 10;
+    var step = roundStep(n);
     return Math.max(step, Math.round(n/step)*step);
+  }
+  function floorClean(n){
+    var step = roundStep(n);
+    return Math.max(step, Math.floor(n/step)*step);
   }
   function esc(s){
     return String(s).replace(/[&<>"']/g, function(c){
@@ -917,7 +944,11 @@
 
   function readInputs(){
     var handle = $("f-handle").value.trim();
-    if (handle && handle.charAt(0) !== "@") handle = "@" + handle;
+    // Accept "@name", "name" or a pasted profile URL; drop spaces.
+    var urlMatch = handle.match(/(?:x\.com|twitter\.com)\/@?([A-Za-z0-9_]+)/i);
+    if (urlMatch) handle = urlMatch[1];
+    handle = handle.replace(/^@+/, "").replace(/\s+/g, "");
+    if (handle) handle = "@" + handle;
     var strengths = [];
     var boxes = $("f-strengths").querySelectorAll("input:checked");
     for (var i=0;i<boxes.length;i++) strengths.push(boxes[i].value);
@@ -935,10 +966,10 @@
       handle: handle,
       nicheKey: $("f-niche").value,
       regionKey: $("f-region").value,
-      followers: num("f-followers"),
-      views: num("f-views"),
+      followers: Math.min(200000000, num("f-followers")),
+      views: Math.min(500000000, num("f-views")),
       eng: Math.min(30, num("f-eng")),
-      engGiven: $("f-eng").value.trim() !== "",
+      engGiven: isFinite(parseNum($("f-eng").value)),
       postsPerWeek: Math.min(200, num("f-ppw")),
       showViews: $("f-show-views").checked,
       strengths: strengths,
@@ -979,21 +1010,50 @@
     // the price; the floor is low so genuinely low reach still pulls
     // a small or low-view account down to a price a brand would pay.
     var adjRaw = niche.mult * region.mult * engMult * rFactor * reachF;
-    var adj = Math.max(0.35, Math.min(1.90, adjRaw));
-    var postRec = base * adj;
+    var adj = Math.max(0.20, Math.min(2.20, adjRaw));
+    var postRaw = base * adj;
+    // Views guardrails (random-input testing): brands pay for views
+    // actually seen, so the recommended post price is kept inside a
+    // sane band per 1,000 average views — at most ~$150/1K (a huge
+    // follower count with tiny views cannot charge mid-tier prices)
+    // and at least ~$20/1K, tapering gently above 25K views where
+    // per-view prices naturally fall (a small account averaging
+    // viral views is not priced like its follower count). The only
+    // exception is a $5 minimum post price, which pushes the per-1K
+    // figure above the band when average views are under ~33.
+    var cpmCapPrice = inp.views > 0 ? Math.max(5, inp.views / 1000 * 150) : Infinity;
+    var cpmFloorPrice = inp.views > 0
+      ? inp.views / 1000 * 20 * Math.min(1, Math.pow(25000 / inp.views, 0.10)) : 0;
+    var postRec = Math.min(Math.max(postRaw, cpmFloorPrice, 5), cpmCapPrice);
+    var guardrail = !(hasEstimate && inp.views > 0) ? null
+      : postRec < postRaw - 0.01 ? "cap"
+      : postRec > postRaw + 0.01 ? "floor" : null;
     // Conservative / Premium from the observed market spread around the
     // median (e.g. $100–250 around $160 at 20–50K followers).
     var postLow = postRec * 0.65;
     var postPremium = postRec * 1.55;
+    // Recommended rates, with quote < post < video < article < thread
+    // enforced after rounding (tiny prices used to collapse together).
+    // When the CPM cap binds, the post rounds down so rounding itself
+    // cannot push the price back over the cap.
+    var recs = {};
+    FORMATS.forEach(function(f){
+      recs[f.key] = (f.key === "post" && guardrail === "cap")
+        ? floorClean(postRec) : roundClean(postRec * f.mult);
+    });
+    if (inp.views > 0 && recs.post > cpmCapPrice) recs.post = floorClean(cpmCapPrice);
+    if (recs.quote >= recs.post) recs.quote = Math.max(1, recs.post - 1);
+    if (recs.video <= recs.post) recs.video = recs.post + 1;
+    if (recs.article <= recs.video) recs.article = recs.video + 1;
+    if (recs.thread <= recs.article) recs.thread = recs.article + 1;
     var estimateRates = {};
     FORMATS.forEach(function(f){
-      var rec = roundClean(postRec * f.mult);
-      estimateRates[f.key] = {
-        low: Math.min(roundClean(postLow * f.mult), rec),
-        rec: rec,
-        premium: Math.max(roundClean(postPremium * f.mult), rec),
-        own: false
-      };
+      var rec = recs[f.key];
+      var low = roundClean(postLow * f.mult);
+      var premium = roundClean(postPremium * f.mult);
+      if (low >= rec) low = Math.max(1, rec - 1);
+      if (premium <= rec) premium = rec + 1;
+      estimateRates[f.key] = { low: low, rec: rec, premium: premium, own: false };
     });
     // Manual override: the creator's own rates replace the estimates on
     // the card, pitch and summary. A blank field keeps its estimate.
@@ -1024,6 +1084,8 @@
              followersUsed:followersUsed, inferred:inferred,
              ratio:ratio, ratioKnown:ratioKnown, ratioFactor:rFactor, reachFactor:reachF,
              adj:adj, adjRaw:adjRaw, hasEstimate:hasEstimate,
+             postRaw:postRaw, guardrail:guardrail,
+             cpm: inp.views > 0 ? estimateRates.post.rec / inp.views * 1000 : 0,
              missing:missing, confidence:confidence,
              monthly:monthly, estimateRates:estimateRates, rates:rates };
   }
@@ -1055,6 +1117,8 @@
     state = { inp: inp, calc: c };
     $("payment-custom-wrap").hidden = $("f-payment").value !== "custom";
     $("eng-warning").hidden = !(inp.engGiven && inp.eng > 8);
+    var bestRaw = [$("f-best1").value.trim(), $("f-best2").value.trim()];
+    $("best-warning").hidden = !bestRaw.some(function(v){ return v && !cleanUrl(v); });
 
     // --- media kit card: preview + gallery thumbnails, one engine ---
     var data = buildCardData(inp, c);
@@ -1165,6 +1229,9 @@
                                   "Low engagement pulls your rate down");
     }
     if (inp.views > 0 && inp.views < 1500) chips.push("Under ~1,500 average views, rates scale down with actual reach — brands pay for views seen");
+    if (inp.followers > 0 && inp.views > inp.followers) chips.push("Average views are higher than your follower count — check this is views per post, not total impressions. The rate follows your views");
+    if (c.guardrail === "cap") chips.push("Priced by views seen: capped at about $150 per 1,000 average views, so follower count alone cannot inflate the rate");
+    if (c.guardrail === "floor") chips.push("Priced by views seen: lifted to about $" + Math.round(c.cpm) + " per 1,000 average views, so strong reach is not undersold");
     if (c.hasEstimate && !inp.nicheKey) chips.push("Pick your niche — it moves the rate");
     if (c.hasEstimate && !inp.regionKey) chips.push("Pick your audience region — US/EU audiences pay more");
     if (c.monthly > 0) chips.push("~" + fmtShort(c.monthly) + " estimated monthly impressions headlines your reach on the card");
@@ -1204,7 +1271,10 @@
         "followers), actual views (under ~1,500 average views the rate scales down with " +
         "reach), engagement vs a 2% baseline (above ~5% it barely lifts the rate), niche " +
         "and audience region — every factor capped, so no single input can explode the " +
-        "price. Formats scale from the " +
+        "price. A final guardrail keeps the post price inside about $20–$150 per 1,000 " +
+        "average views (the $20 end tapers gently above 25K views), so neither a huge " +
+        "follower count with tiny views nor a small account with viral views prices " +
+        "absurdly. Formats scale from the " +
         "post rate: quote post ×0.70, demo video ×1.45, article ×1.75, thread ×1.85 — a " +
         "thread is priced highest because 5–8 posts of research and writing is more work " +
         "than one short demo, and a long-form article sits just under it.</p>");
@@ -1224,13 +1294,19 @@
       " × <b>" + c.niche.mult.toFixed(2) + "</b> niche" +
       " × <b>" + c.region.mult.toFixed(2) + "</b> audience" +
       (Math.abs(c.adj - c.adjRaw) > 0.001 ? " (combined adjustment capped at ×" + c.adj.toFixed(2) + ")" : "") +
-      " = <b>" + money(est.rec) + "</b> recommended per post.</p>");
+      (c.guardrail === "cap"
+        ? ", then capped by views seen at about $150 per 1,000 average views"
+        : c.guardrail === "floor"
+          ? ", then lifted by views seen to about $" + Math.round(c.cpm) + " per 1,000 average views"
+          : "") +
+      " = <b>" + money(est.rec) + "</b> recommended per post" +
+      (inp.views > 0 ? " (about $" + Math.round(c.cpm) + " per 1,000 average views)" : "") + ".</p>");
     var why = [];
     why.push("<b>Base " + money(c.base) + "</b> — blended Dec 2026 benchmark for an account of ~" +
       fmtShort(c.followersUsed) + " followers.");
     why.push(c.ratioKnown
       ? "<b>Views reach ×" + c.ratioFactor.toFixed(2) + "</b> — your average views are " +
-        trim(c.ratio*100) + "% of followers; typical reach is 5–9%, low reach pulls down harder than high reach lifts, capped at ×0.55–×1.35."
+        trim(c.ratio*100) + "% of followers; typical reach is 5–9%, and the factor follows (reach ÷ 7%)^0.35, capped at ×0.30–×2.00."
       : "<b>Views reach ×1.00</b> — add both followers and average views to measure your reach against the typical 5–9%.");
     if (inp.views > 0){
       why.push("<b>Actual views ×" + c.reachFactor.toFixed(2) + "</b> — " +
@@ -1254,8 +1330,11 @@
       money(est.premium) + "</b> fits usage rights, exclusivity or a rush job. The spread " +
       "matches the observed market range around the median. Formats scale from the post " +
       "rate: quote post ×0.70, demo video ×1.45, article ×1.75, thread ×1.85 (thread " +
-      "above video — more research and writing; article just under thread). All figures " +
-      "rounded to clean $5/$10 steps.</p>");
+      "above video — more research and writing; article just under thread). Figures are " +
+      "rounded to $1 steps under $100, $5 under $1,000 and $10 above that, and the " +
+      "recommended post price is kept inside about $20–$150 per 1,000 average views " +
+      "(tapering at the low end above 25K views; a $5 minimum post price is the only " +
+      "exception, for accounts averaging under ~33 views).</p>");
     lines.push("<p><b>Confidence: " + c.confidence + ".</b> " +
       (c.missing.length
         ? "Still missing: " + c.missing.join(", ") + " — each one you add makes the estimate sharper."
@@ -1373,7 +1452,7 @@
   }
   function fitFont(ctx, text, weight, size, maxWidth, family){
     var s = size;
-    while (s > 16){
+    while (s > 12){
       ctx.font = weight + " " + s + "px " + (family || "Helvetica, Arial, sans-serif");
       if (ctx.measureText(text).width <= maxWidth) break;
       s -= 2;
